@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Git Migrator</title>
+</head>
+<body>
+
+<h2>Git Migration Tool</h2>
+
+<form id="migrateForm">
+  <label>Source Provider</label>
+  <select id="source">
+    <option>GitHub</option>
+    <option>GitLab</option>
+    <option>Bitbucket</option>
+  </select><br><br>
+
+  <input id="sourceRepo" placeholder="Source Repo URL" required><br><br>
+  <input id="sourceToken" placeholder="Source Token" required><br><br>
+
+  <label>Destination Provider</label>
+  <select id="destination">
+    <option>GitHub</option>
+    <option>GitLab</option>
+    <option>Bitbucket</option>
+  </select><br><br>
+
+  <input id="destRepo" placeholder="Destination Repo Name" required><br><br>
+  <input id="destToken" placeholder="Destination Token" required><br><br>
+
+  <button type="submit">Migrate</button>
+</form>
+
+<pre id="result"></pre>
+
+<script>
+document.getElementById("migrateForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const payload = {
+    sourceProvider: document.getElementById("source").value,
+    destinationProvider: document.getElementById("destination").value,
+    sourceRepo: document.getElementById("sourceRepo").value,
+    sourceToken: document.getElementById("sourceToken").value,
+    destRepo: document.getElementById("destRepo").value,
+    destToken: document.getElementById("destToken").value,
+    syncOptions: {
+      repo: true,
+      branches: true,
+      tags: true
+    }
+  };
+
+  const res = await fetch("/migrate/manual", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json();
+  document.getElementById("result").innerText = JSON.stringify(data, null, 2);
+});
+</script>
+
+</body>
+</html>
